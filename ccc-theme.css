@@ -1,0 +1,355 @@
+/**
+ * ============================================================
+ * Controlled Chaos Combat — Global Theme Overrides
+ * File:    assets/ccc-theme.css
+ * Version: 1.0
+ *
+ * PURPOSE
+ * -------
+ * Non-invasive overrides on top of the base Shopify theme
+ * (Dawn or similar). Add this to your layout/theme.liquid
+ * using:
+ *   {{ 'ccc-theme.css' | asset_url | stylesheet_tag }}
+ *
+ * STRATEGY
+ * --------
+ * Only override what's needed. Prefer adding new classes
+ * over modifying existing theme classes. This keeps the
+ * file mergeable after theme updates.
+ *
+ * SECTIONS COVERED
+ * ----------------
+ *   1. Typography & Colour Tokens
+ *   2. Navigation
+ *   3. Hero / Banner
+ *   4. Homepage Grid
+ *   5. Collection page
+ *   6. Checkout customisation (limited — Shopify restricts)
+ *   7. Footer
+ *   8. Utility overrides
+ * ============================================================
+ */
+
+
+/* ════════════════════════════════════════════════════════════
+   1. TYPOGRAPHY & COLOUR TOKENS
+   ════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap');
+
+:root {
+  /* Brand colours */
+  --ccc-red:      #c0392b;
+  --ccc-red-dark: #96281b;
+  --ccc-black:    #0f0f0f;
+  --ccc-white:    #fafafa;
+  --ccc-grey:     #6b6b6b;
+  --ccc-surface:  #f4f3f0;
+  --ccc-gold:     #b8860b;
+
+  /* Map brand tokens onto Shopify Dawn theme variables */
+  --color-base-accent-1:     var(--ccc-red);
+  --color-base-accent-2:     var(--ccc-gold);
+  --color-base-text:         var(--ccc-black);
+  --color-base-background-1: var(--ccc-white);
+  --color-base-background-2: var(--ccc-surface);
+
+  /* Typography */
+  --font-heading-family:  'Barlow Condensed', 'Impact', sans-serif;
+  --font-body-family:     'Barlow', 'Helvetica Neue', sans-serif;
+  --font-heading-weight:  700;
+}
+
+body {
+  font-family: var(--font-body-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6,
+.heading {
+  font-family: var(--font-heading-family);
+  font-weight: var(--font-heading-weight);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1.05;
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   2. NAVIGATION
+   ════════════════════════════════════════════════════════════ */
+
+.header {
+  border-bottom: 1px solid rgba(0,0,0,0.08);
+}
+
+/* Enlarge logo area slightly */
+.header__heading-logo {
+  max-width: 180px;
+}
+
+/* Nav links — clean uppercase */
+.header__menu-item .link {
+  font-family: var(--font-heading-family);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Cart button — accent red dot for item count */
+.cart-count-bubble {
+  background: var(--ccc-red) !important;
+  color: #fff !important;
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   3. HERO / BANNER
+   ════════════════════════════════════════════════════════════ */
+
+/* Ensure video hero is always full-viewport on desktop */
+.banner--full-viewport {
+  min-height: 90vh;
+}
+
+/* Hero headline sizing */
+.banner__heading {
+  font-size: clamp(2.5rem, 7vw, 5.5rem) !important;
+  line-height: 0.95 !important;
+  letter-spacing: -0.01em;
+}
+
+/* CTA button — use brand red */
+.banner .button--primary,
+.banner .btn {
+  background: var(--ccc-red);
+  border-color: var(--ccc-red);
+  font-family: var(--font-heading-family);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 4px;
+}
+
+.banner .button--primary:hover {
+  background: var(--ccc-red-dark);
+  border-color: var(--ccc-red-dark);
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   4. HOMEPAGE PRODUCT GRID
+   ════════════════════════════════════════════════════════════ */
+
+/* 2 col mobile, 3 col desktop — consistent with Shopify grid */
+.product-grid {
+  --grid-mobile-horizontal-spacing: 12px;
+  --grid-mobile-vertical-spacing:   12px;
+  --grid-desktop-horizontal-spacing: 20px;
+  --grid-desktop-vertical-spacing:   20px;
+}
+
+/* Card hover: lift + red accent border */
+.card-wrapper:hover .card {
+  box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+  transform: translateY(-3px);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card__media img {
+  transition: transform 0.35s ease;
+}
+
+.card-wrapper:hover .card__media img {
+  transform: scale(1.03);
+}
+
+/* Price — brand red for sale prices */
+.price--on-sale .price__sale,
+.price__sale {
+  color: var(--ccc-red);
+}
+
+/* "Add to cart" quick-add button */
+.quick-add__submit {
+  font-family: var(--font-heading-family);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--ccc-black) !important;
+}
+
+.quick-add__submit:hover {
+  background: var(--ccc-red) !important;
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   5. COLLECTION PAGE
+   ════════════════════════════════════════════════════════════ */
+
+.collection-hero__title {
+  font-size: clamp(2rem, 5vw, 4rem);
+}
+
+/* Filter sidebar — compact */
+.facets__heading {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+
+/* Sort select — consistent styling */
+.facet-filters select {
+  font-family: var(--font-body-family);
+  font-size: 13px;
+  border-color: rgba(0,0,0,0.15);
+  border-radius: 4px;
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   6. CHECKOUT CUSTOMISATION
+   NOTE: Shopify restricts direct checkout page CSS.
+         Apply additional styles via Online Store →
+         Checkout → Custom CSS in the Shopify Admin.
+         The rules below apply only to cart page / drawer.
+   ════════════════════════════════════════════════════════════ */
+
+/* Cart page — clean layout */
+.cart__items { border-top: 1px solid rgba(0,0,0,0.08); }
+.cart-item    { border-bottom: 1px solid rgba(0,0,0,0.08); }
+
+/* Remove item button — subtle */
+.cart-item__remove .icon-remove { color: var(--ccc-grey); }
+.cart-item__remove:hover .icon-remove { color: var(--ccc-red); }
+
+/* Cart total row */
+.totals__subtotal-value {
+  font-family: var(--font-heading-family);
+  font-size: 1.3rem;
+  color: var(--ccc-black);
+}
+
+/* Checkout CTA button */
+.cart__checkout-button {
+  background: var(--ccc-red) !important;
+  border-color: var(--ccc-red) !important;
+  font-family: var(--font-heading-family) !important;
+  font-size: 1rem !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  border-radius: 4px !important;
+  min-height: 52px !important;
+}
+
+.cart__checkout-button:hover {
+  background: var(--ccc-red-dark) !important;
+  border-color: var(--ccc-red-dark) !important;
+}
+
+/* Express checkout buttons (Shop Pay etc.) */
+.shopify-payment-button__button {
+  border-radius: 4px !important;
+}
+
+/* Cart note field */
+.cart__note .field__input {
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+/* Trust signals under checkout button */
+.cart__ctas::after {
+  content: "🔒 Secure checkout · Free US shipping";
+  display: block;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ccc-grey);
+  margin-top: 10px;
+  letter-spacing: 0.04em;
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   7. FOOTER
+   ════════════════════════════════════════════════════════════ */
+
+.footer {
+  border-top: 2px solid var(--ccc-red);
+}
+
+.footer__heading {
+  font-family: var(--font-heading-family);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+}
+
+.footer__list-item a {
+  font-size: 13px;
+  color: var(--ccc-grey);
+}
+
+.footer__list-item a:hover {
+  color: var(--ccc-black);
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   8. UTILITY OVERRIDES
+   ════════════════════════════════════════════════════════════ */
+
+/* Focus rings — accessible high-contrast */
+:focus-visible {
+  outline: 2px solid var(--ccc-red);
+  outline-offset: 3px;
+}
+
+/* Scroll behaviour */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Images — always prevent layout shift */
+img {
+  height: auto;
+}
+
+/* Shopify skip-to-content */
+.skip-to-content-link:focus {
+  background: var(--ccc-red);
+  color: #fff;
+}
+
+/* Section headings — consistent treatment */
+.section-heading,
+.title {
+  font-family: var(--font-heading-family);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Announcement bar */
+.announcement-bar {
+  background: var(--ccc-black);
+  color: var(--ccc-white);
+  font-family: var(--font-heading-family);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ── Page speed: lazy-load images by default ──
+   Sets loading="lazy" on all images that don't have
+   fetchpriority="high". Applied via ccc-theme.js (see asset). */
+
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

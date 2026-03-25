@@ -1,0 +1,400 @@
+{%- comment -%}
+  ============================================================
+  Controlled Chaos Combat — Product Customizer Section
+  File:    sections/product-customizer.liquid
+  Version: 1.0
+  Author:  CCC Dev Team
+
+  PURPOSE
+  -------
+  Real-time product customizer with live order preview.
+  Handles color/size variant swapping via AJAX with no
+  page reload. Fully embedded in Shopify's section system.
+
+  DEPENDENCIES
+  ------------
+  • assets/ccc-customizer.js   (logic + AJAX cart)
+  • assets/ccc-customizer.css  (styles)
+  • Shopify product JSON endpoint  (/products/<handle>.js)
+
+  THEME COMPATIBILITY
+  -------------------
+  Works alongside Dawn and any OS 2.0 theme. All selectors
+  are namespaced under .ccc-* to avoid collisions. Add this
+  section via Shopify Customizer → Add section.
+
+  SEO NOTES
+  ---------
+  Canonical product data (name, price, description) is
+  rendered server-side in standard <h1>/<p> tags so crawlers
+  receive full content without JS execution.
+  ============================================================
+{%- endcomment -%}
+
+{%- liquid
+  assign product = section.settings.product | default: product
+  assign first_variant = product.selected_or_first_available_variant
+  assign has_colors = false
+  assign has_sizes  = false
+
+  for option in product.options_with_values
+    if option.name == 'Color' or option.name == 'Colour'
+      assign has_colors = true
+    endif
+    if option.name == 'Size'
+      assign has_sizes = true
+    endif
+  endfor
+-%}
+
+{{ 'ccc-customizer.css' | asset_url | stylesheet_tag }}
+
+<section
+  class="ccc-customizer"
+  data-section-id="{{ section.id }}"
+  data-product-handle="{{ product.handle }}"
+  aria-label="Product customizer"
+>
+
+  {%- comment %} ── LEFT COLUMN: Live Preview ── {%- endcomment %}
+  <div class="ccc-preview-wrap" aria-live="polite" aria-atomic="true">
+
+    <div class="ccc-preview-badge">LIVE PREVIEW</div>
+
+    {%- comment %} Product image — swaps via JS when variant changes {%- endcomment %}
+    <div class="ccc-image-stage" id="ccc-image-stage-{{ section.id }}">
+      {%- if product.featured_image -%}
+        <img
+          id="ccc-preview-img-{{ section.id }}"
+          src="{{ product.featured_image | image_url: width: 900 }}"
+          srcset="
+            {{ product.featured_image | image_url: width: 450 }} 450w,
+            {{ product.featured_image | image_url: width: 900 }} 900w,
+            {{ product.featured_image | image_url: width: 1200 }} 1200w
+          "
+          sizes="(max-width: 768px) 100vw, 50vw"
+          alt="{{ product.featured_image.alt | escape }}"
+          width="900"
+          height="900"
+          loading="eager"
+          fetchpriority="high"
+          class="ccc-preview-img"
+        >
+      {%- else -%}
+        <div class="ccc-preview-placeholder">{{ 'product-1' | placeholder_svg_tag }}</div>
+      {%- endif -%}
+
+      {%- comment %} Colour overlay — tints image to reflect chosen swatch {%- endcomment %}
+      <div class="ccc-color-overlay" id="ccc-color-overlay-{{ section.id }}" aria-hidden="true"></div>
+
+      {%- comment %} Loading spinner shown during AJAX variant fetch {%- endcomment %}
+      <div class="ccc-img-loader" id="ccc-img-loader-{{ section.id }}" hidden aria-hidden="true">
+        <span class="ccc-spinner"></span>
+      </div>
+    </div>
+
+    {%- comment %} Thumbnail strip — all product images {%- endcomment %}
+    {%- if product.images.size > 1 -%}
+      <div class="ccc-thumb-strip" role="list" aria-label="Product images">
+        {%- for img in product.images limit: 6 -%}
+          <button
+            class="ccc-thumb{% if forloop.first %} is-active{% endif %}"
+            data-src="{{ img | image_url: width: 900 }}"
+            data-srcset="{{ img | image_url: width: 450 }} 450w, {{ img | image_url: width: 900 }} 900w"
+            data-alt="{{ img.alt | escape }}"
+            role="listitem"
+            aria-label="View image {{ forloop.index }}"
+            aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+          >
+            <img
+              src="{{ img | image_url: width: 100 }}"
+              alt="{{ img.alt | escape }}"
+              width="100"
+              height="100"
+              loading="lazy"
+            >
+          </button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+  </div>{%- comment %} /.ccc-preview-wrap {%- endcomment %}
+
+
+  {%- comment %} ── RIGHT COLUMN: Customizer Controls ── {%- endcomment %}
+  <div class="ccc-controls-wrap">
+
+    {%- comment %} SEO-friendly product header (server-rendered) {%- endcomment %}
+    <header class="ccc-product-header">
+      <p class="ccc-product-vendor">{{ product.vendor }}</p>
+      <h1 class="ccc-product-title" id="ccc-title-{{ section.id }}">{{ product.title }}</h1>
+      <div class="ccc-price-row" id="ccc-price-row-{{ section.id }}">
+        {%- if first_variant.compare_at_price > first_variant.price -%}
+          <span class="ccc-price-original">{{ first_variant.compare_at_price | money }}</span>
+          <span class="ccc-price-sale">{{ first_variant.price | money }}</span>
+          <span class="ccc-badge-sale">SAVE {{ first_variant.compare_at_price | minus: first_variant.price | money }}</span>
+        {%- else -%}
+          <span class="ccc-price">{{ first_variant.price | money }}</span>
+        {%- endif -%}
+      </div>
+    </header>
+
+    {%- comment %} Hidden variant ID tracker — JS reads + writes this {%- endcomment %}
+    <input
+      type="hidden"
+      id="ccc-variant-id-{{ section.id }}"
+      name="id"
+      value="{{ first_variant.id }}"
+    >
+
+    {%- comment %} ── OPTION SELECTORS ── {%- endcomment %}
+    <div class="ccc-options" id="ccc-options-{{ section.id }}">
+
+      {%- for option in product.options_with_values -%}
+
+        <div class="ccc-option-group" data-option-index="{{ forloop.index0 }}" data-option-name="{{ option.name | escape }}">
+
+          <div class="ccc-option-label-row">
+            <span class="ccc-option-label">{{ option.name }}</span>
+            {%- comment %} Selected value shown inline for context {%- endcomment %}
+            <span class="ccc-option-selected-val" id="ccc-opt-val-{{ section.id }}-{{ forloop.index0 }}">
+              {{ option.values.first }}
+            </span>
+          </div>
+
+          {%- comment %}
+            Colour options → render as round swatches.
+            Size options  → render as pill buttons.
+            All others    → render as pill buttons.
+          {%- endcomment %}
+
+          {%- if option.name == 'Color' or option.name == 'Colour' -%}
+
+            <div class="ccc-swatches" role="radiogroup" aria-label="{{ option.name }}">
+              {%- for value in option.values -%}
+                {%- assign swatch_handle = value | handle -%}
+                <label
+                  class="ccc-swatch{% if forloop.first %} is-selected{% endif %}"
+                  title="{{ value | escape }}"
+                  aria-label="{{ value | escape }}"
+                  data-value="{{ value | escape }}"
+                  data-option-index="{{ forloop.parentloop.index0 }}"
+                  style="--swatch-color: {{ swatch_handle }};"
+                >
+                  <input
+                    type="radio"
+                    name="option-{{ section.id }}-{{ forloop.parentloop.index0 }}"
+                    value="{{ value | escape }}"
+                    {% if forloop.first %}checked{% endif %}
+                    class="ccc-swatch-input visually-hidden"
+                  >
+                  <span class="ccc-swatch-dot" aria-hidden="true"></span>
+                </label>
+              {%- endfor -%}
+            </div>
+
+          {%- else -%}
+
+            <div class="ccc-pills" role="radiogroup" aria-label="{{ option.name }}">
+              {%- for value in option.values -%}
+                {%- assign is_available = false -%}
+                {%- for variant in product.variants -%}
+                  {%- if variant.available -%}
+                    {%- for opt in variant.options -%}
+                      {%- if opt == value -%}
+                        {%- assign is_available = true -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- endif -%}
+                {%- endfor -%}
+                <label
+                  class="ccc-pill{% if forloop.first %} is-selected{% endif %}{% unless is_available %} is-unavailable{% endunless %}"
+                  data-value="{{ value | escape }}"
+                  data-option-index="{{ forloop.parentloop.index0 }}"
+                  aria-label="{{ value | escape }}{% unless is_available %} – unavailable{% endunless %}"
+                >
+                  <input
+                    type="radio"
+                    name="option-{{ section.id }}-{{ forloop.parentloop.index0 }}"
+                    value="{{ value | escape }}"
+                    {% if forloop.first %}checked{% endif %}
+                    {% unless is_available %}disabled{% endunless %}
+                    class="ccc-pill-input visually-hidden"
+                  >
+                  {{ value }}
+                </label>
+              {%- endfor -%}
+            </div>
+
+          {%- endif -%}
+        </div>
+
+      {%- endfor -%}
+    </div>{%- comment %} /.ccc-options {%- endcomment %}
+
+
+    {%- comment %} ── LIVE ORDER PREVIEW CARD ── {%- endcomment %}
+    <div class="ccc-order-preview" id="ccc-order-preview-{{ section.id }}" aria-label="Order summary">
+      <div class="ccc-order-preview__header">
+        <span class="ccc-order-preview__title">Your build</span>
+        <span class="ccc-order-preview__dot" id="ccc-preview-dot-{{ section.id }}"></span>
+      </div>
+      <div class="ccc-order-preview__rows" id="ccc-preview-rows-{{ section.id }}">
+        {%- for option in product.options_with_values -%}
+          <div class="ccc-order-preview__row">
+            <span class="ccc-order-preview__key">{{ option.name }}</span>
+            <span class="ccc-order-preview__val" id="ccc-summary-{{ section.id }}-{{ forloop.index0 }}">
+              {{ option.values.first }}
+            </span>
+          </div>
+        {%- endfor -%}
+        <div class="ccc-order-preview__row ccc-order-preview__row--total">
+          <span class="ccc-order-preview__key">Total</span>
+          <span class="ccc-order-preview__val ccc-order-preview__total" id="ccc-summary-price-{{ section.id }}">
+            {{ first_variant.price | money }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+
+    {%- comment %} ── AVAILABILITY STATUS ── {%- endcomment %}
+    <div
+      class="ccc-availability"
+      id="ccc-availability-{{ section.id }}"
+      aria-live="polite"
+    >
+      {%- if first_variant.available -%}
+        <span class="ccc-availability__dot ccc-availability__dot--in"></span>
+        <span>In stock</span>
+      {%- else -%}
+        <span class="ccc-availability__dot ccc-availability__dot--out"></span>
+        <span>Out of stock</span>
+      {%- endif -%}
+    </div>
+
+
+    {%- comment %} ── ADD TO CART ── {%- endcomment %}
+    <form
+      action="/cart/add"
+      method="post"
+      id="ccc-atc-form-{{ section.id }}"
+      class="ccc-atc-form"
+      novalidate
+    >
+      <input type="hidden" name="id" id="ccc-form-variant-{{ section.id }}" value="{{ first_variant.id }}">
+      <input type="hidden" name="quantity" value="1">
+
+      {%- comment %}
+        data-atc-btn lets JS find this button regardless of section ID.
+        Disabled state toggled by JS when variant is out of stock.
+      {%- endcomment %}
+      <button
+        type="submit"
+        id="ccc-atc-btn-{{ section.id }}"
+        class="ccc-atc-btn"
+        {% unless first_variant.available %}disabled aria-disabled="true"{% endunless %}
+        aria-label="Add {{ product.title | escape }} to cart"
+      >
+        <span class="ccc-atc-btn__label" id="ccc-atc-label-{{ section.id }}">
+          {%- if first_variant.available -%}Add to cart{%- else -%}Out of stock{%- endif -%}
+        </span>
+        <span class="ccc-atc-btn__spinner" hidden aria-hidden="true">
+          <span class="ccc-spinner ccc-spinner--btn"></span>
+        </span>
+        <span class="ccc-atc-btn__price" id="ccc-atc-price-{{ section.id }}">
+          {{ first_variant.price | money }}
+        </span>
+      </button>
+    </form>
+
+    {%- comment %} Trust badges shown below the CTA {%- endcomment %}
+    <ul class="ccc-trust-row" aria-label="Trust signals">
+      <li>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Dental-grade protection
+      </li>
+      <li>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Ships in 2–3 days
+      </li>
+      <li>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/></svg>
+        Free US shipping
+      </li>
+    </ul>
+
+
+    {%- comment %} ── PRODUCT DESCRIPTION ── {%- endcomment %}
+    {%- if product.description != blank -%}
+      <details class="ccc-description">
+        <summary class="ccc-description__toggle" aria-expanded="false">
+          Product details
+          <svg class="ccc-description__arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="ccc-description__body">
+          {{ product.description }}
+        </div>
+      </details>
+    {%- endif -%}
+
+  </div>{%- comment %} /.ccc-controls-wrap {%- endcomment %}
+
+</section>
+
+{%- comment %} Serialised product JSON — consumed by ccc-customizer.js {%- endcomment %}
+<script type="application/json" id="ccc-product-json-{{ section.id }}">
+  {{ product | json }}
+</script>
+
+{{ 'ccc-customizer.js' | asset_url | script_tag }}
+
+<script>
+  /*
+   * Boot the customizer for this section.
+   * Each section instance gets its own controller so
+   * the page can host multiple product customizers.
+   */
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.CCCCustomizer) {
+      window.CCCCustomizer.init('{{ section.id }}');
+    }
+  });
+</script>
+
+{% schema %}
+{
+  "name": "CCC Product Customizer",
+  "tag": "section",
+  "class": "section-ccc-customizer",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product",
+      "info": "Leave blank to auto-detect product on product pages."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image ratio",
+      "options": [
+        { "value": "square",    "label": "Square (1:1)" },
+        { "value": "portrait",  "label": "Portrait (4:5)" },
+        { "value": "landscape", "label": "Landscape (16:9)" }
+      ],
+      "default": "square"
+    }
+  ],
+  "presets": [
+    {
+      "name": "CCC Product Customizer",
+      "category": "Product"
+    }
+  ]
+}
+{% endschema %}

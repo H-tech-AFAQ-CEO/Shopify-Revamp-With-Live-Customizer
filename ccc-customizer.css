@@ -1,0 +1,695 @@
+/**
+ * ============================================================
+ * Controlled Chaos Combat — Product Customizer CSS
+ * File:    assets/ccc-customizer.css
+ * Version: 1.0
+ *
+ * NAMING CONVENTION
+ * -----------------
+ * All selectors are prefixed .ccc-* to avoid colliding with
+ * the Shopify theme's own classes.
+ *
+ * DESIGN TOKENS
+ * -------------
+ * Colour palette mirrors the CCC brand:
+ *   --ccc-ink       Deep charcoal (near-black)
+ *   --ccc-surface   Off-white card surface
+ *   --ccc-accent    Tactical red – primary action colour
+ *   --ccc-muted     Soft grey for secondary labels
+ *   --ccc-border    Low-contrast divider
+ *
+ * RESPONSIVE BREAKPOINTS
+ * ----------------------
+ *   Mobile-first. Two-column layout kicks in at 768px.
+ * ============================================================
+ */
+
+/* ── Design Tokens ── */
+:root {
+  --ccc-ink:       #0f0f0f;
+  --ccc-surface:   #f8f7f5;
+  --ccc-bg:        #ffffff;
+  --ccc-accent:    #c0392b;
+  --ccc-accent-dk: #96281b;
+  --ccc-gold:      #b8860b;
+  --ccc-muted:     #6b6b6b;
+  --ccc-border:    rgba(0,0,0,0.10);
+  --ccc-radius:    6px;
+  --ccc-radius-lg: 12px;
+  --ccc-transition: 0.18s ease;
+
+  /* Typography */
+  --ccc-font-head: 'Barlow Condensed', 'Impact', sans-serif;
+  --ccc-font-body: 'Barlow', 'Helvetica Neue', sans-serif;
+}
+
+/* ── Accessibility Helper ── */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ════════════════════════════════════════════════════════════
+   CUSTOMIZER LAYOUT
+   ════════════════════════════════════════════════════════════ */
+
+.ccc-customizer {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  font-family: var(--ccc-font-body);
+  color: var(--ccc-ink);
+}
+
+/* Two-column on tablet+ */
+@media (min-width: 768px) {
+  .ccc-customizer {
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    padding: 3rem 2rem;
+  }
+}
+
+/* Wide: image gets slightly more space */
+@media (min-width: 1100px) {
+  .ccc-customizer {
+    grid-template-columns: 55% 1fr;
+  }
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   LEFT COLUMN — LIVE PREVIEW
+   ════════════════════════════════════════════════════════════ */
+
+.ccc-preview-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* LIVE PREVIEW badge */
+.ccc-preview-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 3px 10px;
+  background: var(--ccc-ink);
+  color: #fff;
+  font-family: var(--ccc-font-head);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: 3px;
+}
+
+/* Image stage */
+.ccc-image-stage {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: var(--ccc-radius-lg);
+  background: var(--ccc-surface);
+}
+
+/* Product image */
+.ccc-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: opacity var(--ccc-transition);
+}
+
+/* Fade-in on image swap */
+.ccc-preview-img.ccc-img-fade {
+  opacity: 0;
+  transition: none;
+}
+
+/* Colour overlay — tints the image when a colour variant is chosen */
+.ccc-color-overlay {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: color;
+  opacity: 0;
+  pointer-events: none;
+  transition: background var(--ccc-transition), opacity var(--ccc-transition);
+}
+
+.ccc-color-overlay.is-active {
+  opacity: 0.35;
+}
+
+/* Loading overlay */
+.ccc-img-loader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(248,247,245,0.7);
+  border-radius: var(--ccc-radius-lg);
+}
+
+/* Spinner */
+.ccc-spinner {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  border: 2.5px solid var(--ccc-border);
+  border-top-color: var(--ccc-accent);
+  border-radius: 50%;
+  animation: ccc-spin 0.7s linear infinite;
+}
+
+.ccc-spinner--btn {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+  border-color: rgba(255,255,255,0.4);
+  border-top-color: #fff;
+}
+
+@keyframes ccc-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Thumbnail strip */
+.ccc-thumb-strip {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ccc-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--ccc-radius);
+  border: 2px solid var(--ccc-border);
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0;
+  background: none;
+  transition: border-color var(--ccc-transition), transform var(--ccc-transition);
+}
+
+.ccc-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ccc-thumb:hover {
+  border-color: var(--ccc-muted);
+  transform: translateY(-1px);
+}
+
+.ccc-thumb.is-active,
+.ccc-thumb[aria-pressed="true"] {
+  border-color: var(--ccc-accent);
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   RIGHT COLUMN — CONTROLS
+   ════════════════════════════════════════════════════════════ */
+
+.ccc-controls-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+
+/* ── Product header ── */
+.ccc-product-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.ccc-product-vendor {
+  font-family: var(--ccc-font-head);
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ccc-muted);
+  margin: 0;
+}
+
+.ccc-product-title {
+  font-family: var(--ccc-font-head);
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+/* ── Pricing ── */
+.ccc-price-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ccc-price,
+.ccc-price-sale {
+  font-family: var(--ccc-font-head);
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ccc-price-sale {
+  color: var(--ccc-accent);
+}
+
+.ccc-price-original {
+  font-size: 1rem;
+  color: var(--ccc-muted);
+  text-decoration: line-through;
+}
+
+.ccc-badge-sale {
+  display: inline-flex;
+  padding: 3px 8px;
+  background: var(--ccc-accent);
+  color: #fff;
+  font-size: 11px;
+  font-family: var(--ccc-font-head);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 3px;
+  align-self: center;
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   OPTION GROUPS
+   ════════════════════════════════════════════════════════════ */
+
+.ccc-options {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.ccc-option-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ccc-option-label-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.ccc-option-label {
+  font-size: 12px;
+  font-family: var(--ccc-font-head);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ccc-muted);
+}
+
+.ccc-option-selected-val {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ccc-ink);
+}
+
+
+/* ── PILL BUTTONS ── */
+.ccc-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ccc-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  min-width: 52px;
+  padding: 0 14px;
+  border-radius: var(--ccc-radius);
+  border: 1.5px solid var(--ccc-border);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    border-color var(--ccc-transition),
+    background var(--ccc-transition),
+    color var(--ccc-transition),
+    transform var(--ccc-transition);
+  background: var(--ccc-bg);
+  color: var(--ccc-ink);
+}
+
+.ccc-pill:hover:not(.is-unavailable) {
+  border-color: var(--ccc-ink);
+  transform: translateY(-1px);
+}
+
+.ccc-pill.is-selected {
+  border-color: var(--ccc-accent);
+  background: var(--ccc-ink);
+  color: #fff;
+}
+
+.ccc-pill.is-unavailable {
+  opacity: 0.38;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+
+/* ── COLOUR SWATCHES ── */
+.ccc-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ccc-swatch {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  transition: outline-color var(--ccc-transition), transform var(--ccc-transition);
+}
+
+.ccc-swatch-dot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.3);
+  /*
+   * Colour is driven by the data-value attribute resolved
+   * via CSS custom property set on the label. For named
+   * colours (e.g. "red", "black") the browser resolves the
+   * named colour. For Hex/HSL values, set via JS if needed.
+   */
+  background-color: var(--swatch-color, var(--ccc-ink));
+}
+
+/* Known swatch aliases — extend as needed */
+.ccc-swatch[title="Black"]       { --swatch-color: #111111; }
+.ccc-swatch[title="White"]       { --swatch-color: #f8f7f5; border: 1px solid var(--ccc-border); }
+.ccc-swatch[title="Red"]         { --swatch-color: #c0392b; }
+.ccc-swatch[title="Blood Red"]   { --swatch-color: #7b0d1e; }
+.ccc-swatch[title="Midnight"]    { --swatch-color: #1a1a2e; }
+.ccc-swatch[title="Gold"]        { --swatch-color: #b8860b; }
+.ccc-swatch[title="Olive"]       { --swatch-color: #556b2f; }
+.ccc-swatch[title="Smoke"]       { --swatch-color: #808080; }
+.ccc-swatch[title="Camo"]        { --swatch-color: #4a5240; }
+.ccc-swatch[title="Neon"]        { --swatch-color: #39ff14; }
+
+.ccc-swatch:hover {
+  transform: scale(1.1);
+}
+
+.ccc-swatch.is-selected,
+.ccc-swatch:has(input:checked) {
+  outline-color: var(--ccc-accent);
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   ORDER PREVIEW CARD
+   ════════════════════════════════════════════════════════════ */
+
+.ccc-order-preview {
+  border: 1.5px solid var(--ccc-border);
+  border-radius: var(--ccc-radius-lg);
+  overflow: hidden;
+  background: var(--ccc-surface);
+}
+
+.ccc-order-preview__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--ccc-ink);
+  color: #fff;
+}
+
+.ccc-order-preview__title {
+  font-family: var(--ccc-font-head);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Pulse dot — signals a live update */
+.ccc-order-preview__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4caf50;
+  flex-shrink: 0;
+}
+
+.ccc-dot-pulse {
+  animation: ccc-dot-pulse 0.5s ease forwards;
+}
+
+@keyframes ccc-dot-pulse {
+  0%   { transform: scale(1); background: #4caf50; }
+  50%  { transform: scale(1.6); background: #c0392b; }
+  100% { transform: scale(1); background: #4caf50; }
+}
+
+.ccc-order-preview__rows {
+  padding: 8px 0;
+}
+
+.ccc-order-preview__row {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 14px;
+  font-size: 13px;
+  transition: background var(--ccc-transition);
+}
+
+.ccc-order-preview__row:hover {
+  background: rgba(0,0,0,0.03);
+}
+
+.ccc-order-preview__key {
+  color: var(--ccc-muted);
+}
+
+.ccc-order-preview__val {
+  font-weight: 600;
+  color: var(--ccc-ink);
+}
+
+.ccc-order-preview__row--total {
+  border-top: 1px solid var(--ccc-border);
+  margin-top: 4px;
+  padding-top: 10px;
+}
+
+.ccc-order-preview__total {
+  color: var(--ccc-accent);
+  font-size: 15px;
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   AVAILABILITY
+   ════════════════════════════════════════════════════════════ */
+
+.ccc-availability {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ccc-muted);
+}
+
+.ccc-availability__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ccc-availability__dot--in  { background: #4caf50; }
+.ccc-availability__dot--out { background: #e53935; }
+
+
+/* ════════════════════════════════════════════════════════════
+   ADD-TO-CART BUTTON
+   ════════════════════════════════════════════════════════════ */
+
+.ccc-atc-form {
+  display: contents; /* form element doesn't affect layout */
+}
+
+.ccc-atc-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 24px;
+  background: var(--ccc-accent);
+  color: #fff;
+  font-family: var(--ccc-font-head);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: var(--ccc-radius);
+  cursor: pointer;
+  transition:
+    background var(--ccc-transition),
+    transform var(--ccc-transition),
+    box-shadow var(--ccc-transition);
+  position: relative;
+}
+
+.ccc-atc-btn:hover:not(:disabled) {
+  background: var(--ccc-accent-dk);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(192,57,43,0.35);
+}
+
+.ccc-atc-btn:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.ccc-atc-btn:disabled {
+  background: var(--ccc-muted);
+  cursor: not-allowed;
+}
+
+.ccc-atc-btn__price {
+  opacity: 0.75;
+  font-size: 0.9rem;
+}
+
+/* Separator dot between label and price */
+.ccc-atc-btn__label::after {
+  content: '·';
+  margin-left: 10px;
+  opacity: 0.5;
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   TRUST ROW
+   ════════════════════════════════════════════════════════════ */
+
+.ccc-trust-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ccc-trust-row li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--ccc-muted);
+}
+
+.ccc-trust-row svg {
+  flex-shrink: 0;
+  color: var(--ccc-accent);
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   PRODUCT DESCRIPTION ACCORDION
+   ════════════════════════════════════════════════════════════ */
+
+.ccc-description {
+  border-top: 1px solid var(--ccc-border);
+  padding-top: 0.75rem;
+}
+
+.ccc-description__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  list-style: none;
+  padding: 4px 0;
+  font-family: var(--ccc-font-head);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ccc-ink);
+  user-select: none;
+}
+
+/* Remove default triangle on summary */
+.ccc-description__toggle::-webkit-details-marker { display: none; }
+.ccc-description__toggle::marker { display: none; }
+
+.ccc-description__arrow {
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+details[open] .ccc-description__arrow {
+  transform: rotate(180deg);
+}
+
+.ccc-description__body {
+  padding-top: 0.75rem;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ccc-muted);
+}
+
+.ccc-description__body p:first-child { margin-top: 0; }
+.ccc-description__body p:last-child  { margin-bottom: 0; }
+
+
+/* ════════════════════════════════════════════════════════════
+   REDUCED MOTION
+   ════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  .ccc-spinner,
+  .ccc-dot-pulse,
+  .ccc-preview-img {
+    animation: none;
+    transition: none;
+  }
+}

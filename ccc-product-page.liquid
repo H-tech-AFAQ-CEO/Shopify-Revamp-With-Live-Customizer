@@ -1,0 +1,394 @@
+{%- comment -%}
+  ============================================================
+  Controlled Chaos Combat — Optimised Product Template
+  File:    sections/ccc-product-page.liquid
+  Version: 1.0
+
+  PURPOSE
+  -------
+  Wraps the CCC Product Customizer with:
+    • Structured data (JSON-LD) for Google rich results
+    • Optimised copy blocks (USPs, social proof, specs)
+    • Express checkout (Shop Pay / Apple Pay / Google Pay)
+    • Sticky add-to-cart bar on mobile
+    • Breadcrumb navigation
+
+  SEO
+  ---
+  All text rendered server-side. Open Graph meta tags are
+  handled in layout/theme.liquid (see Handoff Guide).
+  JSON-LD below gives Google product schema including
+  price, availability, and brand.
+  ============================================================
+{%- endcomment -%}
+
+{%- liquid
+  assign product = product
+  assign first_variant = product.selected_or_first_available_variant
+  assign product_url = product.url | within: collection
+-%}
+
+{%- comment %} ── JSON-LD Product Schema (SEO) ── {%- endcomment %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": {{ product.title | json }},
+  "url": {{ shop.url | append: product.url | json }},
+  "description": {{ product.description | strip_html | truncate: 500 | json }},
+  "brand": {
+    "@type": "Brand",
+    "name": {{ product.vendor | json }}
+  },
+  "image": [
+    {%- for image in product.images limit: 5 -%}
+      {{ image.src | image_url: width: 1200 | prepend: 'https:' | json }}
+      {%- unless forloop.last -%},{%- endunless -%}
+    {%- endfor -%}
+  ],
+  "offers": {
+    "@type": "AggregateOffer",
+    "priceCurrency": {{ cart.currency.iso_code | json }},
+    "lowPrice": {{ product.price_min | divided_by: 100.0 | json }},
+    "highPrice": {{ product.price_max | divided_by: 100.0 | json }},
+    "availability": "https://schema.org/{% if product.available %}InStock{% else %}OutOfStock{% endif %}",
+    "seller": {
+      "@type": "Organization",
+      "name": {{ shop.name | json }}
+    }
+  }
+}
+</script>
+
+{%- comment %} ── Breadcrumb ── {%- endcomment %}
+<nav class="ccc-breadcrumb" aria-label="Breadcrumb">
+  <ol class="ccc-breadcrumb__list" itemscope itemtype="https://schema.org/BreadcrumbList">
+    <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+      <a itemprop="item" href="{{ routes.root_url }}">
+        <span itemprop="name">Home</span>
+      </a>
+      <meta itemprop="position" content="1">
+    </li>
+    <span class="ccc-breadcrumb__sep" aria-hidden="true">/</span>
+    {%- if collection -%}
+      <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="{{ collection.url }}">
+          <span itemprop="name">{{ collection.title }}</span>
+        </a>
+        <meta itemprop="position" content="2">
+      </li>
+      <span class="ccc-breadcrumb__sep" aria-hidden="true">/</span>
+      <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <span itemprop="name" aria-current="page">{{ product.title }}</span>
+        <meta itemprop="position" content="3">
+      </li>
+    {%- else -%}
+      <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <span itemprop="name" aria-current="page">{{ product.title }}</span>
+        <meta itemprop="position" content="2">
+      </li>
+    {%- endif -%}
+  </ol>
+</nav>
+
+{%- comment %} ── Customizer section (main interactive block) ── {%- endcomment %}
+{% section 'product-customizer' %}
+
+{%- comment %} ── USP Bar ── {%- endcomment %}
+<div class="ccc-usp-bar" aria-label="Key product benefits">
+  <div class="ccc-usp-bar__inner">
+
+    <div class="ccc-usp">
+      <div class="ccc-usp__icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="ccc-usp__copy">
+        <strong>Multi-layer protection</strong>
+        <span>Dental-grade EVA + polycarbonate shell engineered for full-contact sport</span>
+      </div>
+    </div>
+
+    <div class="ccc-usp">
+      <div class="ccc-usp__icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+      </div>
+      <div class="ccc-usp__copy">
+        <strong>Precision custom fit</strong>
+        <span>1:1 moulded to your dental structure. Zero bulk, zero movement, zero distraction</span>
+      </div>
+    </div>
+
+    <div class="ccc-usp">
+      <div class="ccc-usp__icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div class="ccc-usp__copy">
+        <strong>Breathe and communicate</strong>
+        <span>Open-channel airflow lets you breathe at pace and call shots in the corner</span>
+      </div>
+    </div>
+
+    <div class="ccc-usp">
+      <div class="ccc-usp__icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="ccc-usp__copy">
+        <strong>Lab-tested impact absorption</strong>
+        <span>Outperforms single-layer and boil-and-bite guards in force-reduction testing</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+{%- comment %} ── Specifications Table ── {%- endcomment %}
+<div class="ccc-specs" id="ccc-specs">
+  <h2 class="ccc-specs__heading">Technical specifications</h2>
+  <table class="ccc-specs__table" aria-label="Product specifications">
+    <tbody>
+      <tr><th scope="row">Construction</th><td>Dual-density EVA foam + polycarbonate outer shell</td></tr>
+      <tr><th scope="row">Fit method</th><td>Custom impression kit (shipped with product)</td></tr>
+      <tr><th scope="row">Channels</th><td>Integrated breathing channels front and rear</td></tr>
+      <tr><th scope="row">Lip coverage</th><td>Full upper lip protection</td></tr>
+      <tr><th scope="row">BPA / Latex</th><td>BPA-free, latex-free, FDA-compliant materials</td></tr>
+      <tr><th scope="row">Certifications</th><td>CE marked · ASTM F3321 tested</td></tr>
+      <tr><th scope="row">Case</th><td>Vented carry case included</td></tr>
+      <tr><th scope="row">Warranty</th><td>12 months against manufacturing defects</td></tr>
+    </tbody>
+  </table>
+</div>
+
+
+{%- comment %} ── Express Checkout Section ── {%- endcomment %}
+{%- unless first_variant.available == false -%}
+  <div class="ccc-express-checkout" aria-label="Express checkout options">
+    <p class="ccc-express-checkout__label">Express checkout</p>
+    <div class="ccc-express-checkout__buttons">
+      {%- comment %}
+        Shopify renders dynamic checkout buttons (Shop Pay, Apple Pay,
+        Google Pay) based on the store's enabled payment gateways.
+        These are zero-config — just include the snippet.
+      {%- endcomment %}
+      {{ form | payment_button }}
+      {% form 'product', product, id: 'ccc-express-form', class: 'ccc-express-form' %}
+        <input type="hidden" name="id" value="{{ first_variant.id }}">
+        {{ form | payment_button }}
+      {% endform %}
+    </div>
+  </div>
+{%- endunless -%}
+
+
+{%- comment %} ── Mobile Sticky ATC Bar ── {%- endcomment %}
+<div
+  class="ccc-sticky-bar"
+  id="ccc-sticky-bar"
+  aria-hidden="true"
+  role="complementary"
+  aria-label="Quick add to cart"
+>
+  <div class="ccc-sticky-bar__inner">
+    <div class="ccc-sticky-bar__info">
+      <span class="ccc-sticky-bar__name">{{ product.title }}</span>
+      <span class="ccc-sticky-bar__price" id="ccc-sticky-price">{{ first_variant.price | money }}</span>
+    </div>
+    <button
+      class="ccc-sticky-bar__btn ccc-atc-btn"
+      id="ccc-sticky-atc"
+      aria-label="Add to cart"
+    >
+      Add to cart
+    </button>
+  </div>
+</div>
+
+<script>
+/*
+ * Sticky ATC bar — appears when the main ATC button scrolls off-screen.
+ * Mirrors click to the main form.
+ */
+(function () {
+  var stickyBar = document.getElementById('ccc-sticky-bar');
+  var mainBtn   = document.querySelector('.ccc-atc-btn:not(#ccc-sticky-atc)');
+  var stickyBtn = document.getElementById('ccc-sticky-atc');
+
+  if (!stickyBar || !mainBtn || !stickyBtn) return;
+
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      var hidden = entry.isIntersecting;
+      stickyBar.setAttribute('aria-hidden', String(hidden));
+      stickyBar.classList.toggle('is-visible', !hidden);
+    });
+  }, { threshold: 0 });
+
+  observer.observe(mainBtn);
+
+  stickyBtn.addEventListener('click', function () {
+    if (mainBtn) mainBtn.click();
+  });
+})();
+</script>
+
+<style>
+/* ── Breadcrumb ── */
+.ccc-breadcrumb {
+  padding: 0.75rem 1rem;
+  font-size: 12px;
+  color: #6b6b6b;
+}
+.ccc-breadcrumb__list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ccc-breadcrumb__list a { color: inherit; text-decoration: none; }
+.ccc-breadcrumb__list a:hover { color: #0f0f0f; }
+.ccc-breadcrumb__sep { color: #ccc; }
+
+/* ── USP Bar ── */
+.ccc-usp-bar {
+  background: #0f0f0f;
+  color: #fff;
+  padding: 2.5rem 1rem;
+}
+.ccc-usp-bar__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+@media (min-width: 640px) {
+  .ccc-usp-bar__inner { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 1000px) {
+  .ccc-usp-bar__inner { grid-template-columns: repeat(4, 1fr); }
+}
+
+.ccc-usp {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.ccc-usp__icon {
+  flex-shrink: 0;
+  color: #c0392b;
+  margin-top: 2px;
+}
+.ccc-usp__copy { display: flex; flex-direction: column; gap: 4px; }
+.ccc-usp__copy strong { font-size: 14px; font-weight: 700; letter-spacing: 0.03em; }
+.ccc-usp__copy span   { font-size: 12.5px; color: rgba(255,255,255,0.65); line-height: 1.5; }
+
+/* ── Specs ── */
+.ccc-specs {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 3rem 1rem;
+}
+.ccc-specs__heading {
+  font-family: 'Barlow Condensed', 'Impact', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 1.25rem;
+}
+.ccc-specs__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.ccc-specs__table tr { border-bottom: 1px solid rgba(0,0,0,0.08); }
+.ccc-specs__table th,
+.ccc-specs__table td { padding: 10px 0; text-align: left; }
+.ccc-specs__table th { width: 35%; color: #6b6b6b; font-weight: 400; }
+.ccc-specs__table td { color: #0f0f0f; font-weight: 500; }
+
+/* ── Express Checkout ── */
+.ccc-express-checkout {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0 1rem 3rem;
+}
+.ccc-express-checkout__label {
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6b6b6b;
+  margin-bottom: 0.75rem;
+  position: relative;
+}
+.ccc-express-checkout__label::before,
+.ccc-express-checkout__label::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 30%;
+  height: 1px;
+  background: rgba(0,0,0,0.12);
+}
+.ccc-express-checkout__label::before { left: 0; }
+.ccc-express-checkout__label::after  { right: 0; }
+.ccc-express-checkout__buttons { display: flex; flex-direction: column; gap: 8px; }
+/* Shopify dynamic buttons auto-styled */
+.ccc-express-form { display: contents; }
+
+/* ── Sticky ATC bar ── */
+.ccc-sticky-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 500;
+  background: #0f0f0f;
+  padding: 12px 1rem;
+  transform: translateY(100%);
+  transition: transform 0.25s ease;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+.ccc-sticky-bar.is-visible {
+  transform: translateY(0);
+}
+.ccc-sticky-bar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.ccc-sticky-bar__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ccc-sticky-bar__name  { color: #fff; font-size: 13px; font-weight: 600; }
+.ccc-sticky-bar__price { color: #c0392b; font-size: 13px; font-weight: 700; }
+.ccc-sticky-bar__btn {
+  flex-shrink: 0;
+  min-width: 150px;
+  min-height: 44px;
+}
+
+/* Only show sticky bar on mobile where screen real estate is tight */
+@media (min-width: 1024px) {
+  .ccc-sticky-bar { display: none; }
+}
+</style>
+
+{% schema %}
+{
+  "name": "CCC Product Page",
+  "settings": [],
+  "presets": [
+    { "name": "CCC Product Page", "category": "Product" }
+  ]
+}
+{% endschema %}
